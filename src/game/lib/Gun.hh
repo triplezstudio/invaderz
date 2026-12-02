@@ -9,6 +9,7 @@ enum class FiringStrategy
 {
   CONSTANT,
   JITTERED,
+  ROTATING_SPRAY,
 };
 
 enum class FiringPattern
@@ -16,7 +17,6 @@ enum class FiringPattern
   SINGLE,
   BAR,
   STAR,
-  SPRAY,
 };
 
 struct Gun
@@ -26,8 +26,11 @@ struct Gun
   float baseFiringInterval{};
   float nextFiringInterval{};
   float sinceLastFire{0.0f};
+  int runningBulletCount{0};
   int damage{};
   float bulletSpeed{};
+
+  Eigen::Vector3f heading{};
 
   auto tryFire(const float elapsed, const Eigen::Vector3f position) -> std::vector<Bullet>;
 

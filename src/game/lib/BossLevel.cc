@@ -32,20 +32,22 @@ BossLevel::BossLevel(const int levelIndex, const Eigen::Vector3f &worldDims)
 
   const auto x = worldDims(0) / 2.0f;
 
-  m_boss = Enemy{.xInit  = x,
-                 .worth  = BOSS_BASE_WORTH,
-                 .health = BOSS_BASE_HEALTH * levelIndex,
-                 // Unused at the moment
-                 .velocity = Eigen::Vector3f::Zero(),
-                 .pos   = Eigen::Vector3f(x, worldDims(1) - BOSS_Y_OFFSET, 0.0f),
-                 .gun   = Gun{
-                     .pattern            = FiringPattern::STAR,
-                     .strategy           = FiringStrategy::CONSTANT,
-                     .nextFiringInterval = 2.0f,
-                     .sinceLastFire      = 0,
-                     .damage             = 2,
-                     .bulletSpeed        = BOSS_BULLET_SPEED,
-                 }};
+  m_boss = Enemy{
+    .xInit  = x,
+    .worth  = BOSS_BASE_WORTH,
+    .health = BOSS_BASE_HEALTH * levelIndex,
+    // Unused at the moment
+    .velocity = Eigen::Vector3f::Zero(),
+    .pos      = Eigen::Vector3f(x, worldDims(1) - BOSS_Y_OFFSET, 0.0f),
+    .gun      = Gun{.pattern            = FiringPattern::SINGLE,
+                    .strategy           = FiringStrategy::ROTATING_SPRAY,
+                    .baseFiringInterval = 0.1f,
+                    .nextFiringInterval = 0.1f,
+                    .sinceLastFire      = 0,
+                    .damage             = 2,
+                    .bulletSpeed        = BOSS_BULLET_SPEED,
+                    .heading            = Eigen::Vector3f(0.0f, -1.0f, 0.0f)},
+  };
 }
 
 auto BossLevel::dims() const -> const Eigen::Vector3f &
@@ -81,7 +83,7 @@ void BossLevel::fire()
   Bullet bullet{
     .damage          = PLAYER_BULLET_DAMAGAE,
     .pos             = m_player,
-    .velocity           = Eigen::Vector3f(0.0f, PLAYER_BULLET_SPEED, 0.0f),
+    .velocity        = Eigen::Vector3f(0.0f, PLAYER_BULLET_SPEED, 0.0f),
     .canDamagePlayer = false,
   };
   m_bullets.emplace_back(bullet);

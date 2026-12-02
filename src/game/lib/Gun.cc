@@ -2,6 +2,9 @@
 #include "Gun.hh"
 #include <random>
 
+#include "VectorUtils.hh"
+#include <iostream>
+
 namespace invaderz {
 namespace {
 constexpr auto MIN_FIRING_SPREAD = 0.25f;
@@ -29,21 +32,47 @@ auto createLevelBasedGun(const int levelMultiplier, const float bulletSpeed) -> 
     .sinceLastFire      = 0.0f,
     .damage             = ENEMY_BASE_DAMAGE * levelMultiplier,
     .bulletSpeed        = bulletSpeed,
+    .heading            = Eigen::Vector3f(0.0f, -1.0f, 0.0f),
   };
 }
 
+namespace {
+// One full turn per 2.5 seconds
+constexpr auto ANGULAR_SPEED = 2.0f * std::numbers::pi_v<float> / 2.5f;
+
+auto updateHeading(const Eigen::Vector3f &heading, const float elapsed) -> Eigen::Vector3f
+{
+  Eigen::Vector2f heading2d(heading(0), heading(1));
+  Eigen::Rotation2Df rotation(ANGULAR_SPEED * elapsed);
+  heading2d = rotation * heading2d;
+
+  return Eigen::Vector3f(heading2d(0), heading2d(1), heading(2));
+}
+} // namespace
+
 auto Gun::tryFire(const float elapsed, const Eigen::Vector3f position) -> std::vector<Bullet>
 {
+  if (strategy == FiringStrategy::ROTATING_SPRAY)
+  {
+    heading = updateHeading(heading, elapsed);
+  }
+
   sinceLastFire += elapsed;
   if (sinceLastFire < nextFiringInterval)
   {
     return {};
   }
 
+  ++runningBulletCount;
   prepareForNextShot();
 
   return fire(position);
 }
+
+namespace {
+constexpr auto BURST_COUNT            = 20;
+constexpr auto BURST_PAUSE_MULTIPLIER = 10.0f;
+} // namespace
 
 void Gun::prepareForNextShot()
 {
@@ -54,17 +83,33 @@ void Gun::prepareForNextShot()
     auto next          = baseFiringInterval + generateJitter();
     nextFiringInterval = next;
   }
+  if (strategy == FiringStrategy::ROTATING_SPRAY)
+  {
+    if (runningBulletCount == 1)
+    {
+      nextFiringInterval = baseFiringInterval;
+    }
+    if (runningBulletCount >= BURST_COUNT)
+    {
+      runningBulletCount = 0;
+
+      auto next          = BURST_PAUSE_MULTIPLIER * baseFiringInterval;
+      nextFiringInterval = next;
+    }
+  }
 }
 
 namespace {
-auto fireSingleShot(const Eigen::Vector3f position, const int damage, const float bulletSpeed)
-  -> std::vector<Bullet>
+auto fireSingleShot(const Eigen::Vector3f position,
+                    const Eigen::Vector3f &heading,
+                    const int damage,
+                    const float bulletSpeed) -> std::vector<Bullet>
 {
   return {
     Bullet{
       .damage          = damage,
       .pos             = position,
-      .velocity           = bulletSpeed * Eigen::Vector3f(0.0f, -1.0f, 0.0f),
+      .velocity        = bulletSpeed * heading,
       .canDamagePlayer = true,
     },
   };
@@ -73,8 +118,10 @@ auto fireSingleShot(const Eigen::Vector3f position, const int damage, const floa
 constexpr auto BAR_BULLET_SPREAD = 380.0f;
 constexpr auto BAR_BULLET_COUNT  = 3;
 
-auto fireBarShot(const Eigen::Vector3f position, const int damage, const float bulletSpeed)
-  -> std::vector<Bullet>
+auto fireBarShot(const Eigen::Vector3f position,
+                 const Eigen::Vector3f &heading,
+                 const int damage,
+                 const float bulletSpeed) -> std::vector<Bullet>
 {
   const auto xInit    = position(0) - BAR_BULLET_SPREAD / 2.0f;
   const auto y        = position(1);
@@ -89,7 +136,7 @@ auto fireBarShot(const Eigen::Vector3f position, const int damage, const float b
     Bullet bullet{
       .damage          = damage,
       .pos             = Eigen::Vector3f(x, y, 0.0f),
-      .velocity           = bulletSpeed * Eigen::Vector3f(0.0f, -1.0f, 0.0f),
+      .velocity        = bulletSpeed * heading,
       .canDamagePlayer = true,
     };
 
@@ -101,22 +148,29 @@ auto fireBarShot(const Eigen::Vector3f position, const int damage, const float b
 
 constexpr auto STAR_BULLET_COUNT = 15;
 
-auto fireStarShot(const Eigen::Vector3f position, const int damage, const float bulletSpeed)
-  -> std::vector<Bullet>
+auto fireStarShot(const Eigen::Vector3f position,
+                  const Eigen::Vector3f &heading,
+                  const int damage,
+                  const float bulletSpeed) -> std::vector<Bullet>
 {
   std::vector<Bullet> out{};
 
   for (auto id = 0; id < STAR_BULLET_COUNT; ++id)
   {
-    Eigen::Vector2f start(1.0f, 0.0f);
-    Eigen::Rotation2Df rotation(-std::numbers::pi_v<float> * id / STAR_BULLET_COUNT);
+    Eigen::Vector2f start(heading(0), heading(1));
+
+    const auto normalized     = 1.0f * id / (STAR_BULLET_COUNT - 1);
+    const auto centeredFactor = normalized - 0.5f;
+    const auto scaling        = std::numbers::pi_v<float>;
+
+    Eigen::Rotation2Df rotation(centeredFactor * scaling);
 
     Eigen::Vector2f direction = rotation * start;
 
     Bullet bullet{
       .damage          = damage,
       .pos             = position,
-      .velocity           = bulletSpeed * Eigen::Vector3f(direction(0), direction(1), 0.0f),
+      .velocity        = bulletSpeed * Eigen::Vector3f(direction(0), direction(1), 0.0f),
       .canDamagePlayer = true,
     };
 
@@ -125,14 +179,6 @@ auto fireStarShot(const Eigen::Vector3f position, const int damage, const float 
 
   return out;
 }
-
-auto fireSprayShot(const Eigen::Vector3f /*position*/,
-                   const int /*damage*/,
-                   const float /*bulletSpeed*/) -> std::vector<Bullet>
-{
-  // TODO: Implement pattern
-  return {};
-}
 } // namespace
 
 auto Gun::fire(const Eigen::Vector3f position) -> std::vector<Bullet>
@@ -140,13 +186,11 @@ auto Gun::fire(const Eigen::Vector3f position) -> std::vector<Bullet>
   switch (pattern)
   {
     case FiringPattern::SINGLE:
-      return fireSingleShot(position, damage, bulletSpeed);
+      return fireSingleShot(position, heading, damage, bulletSpeed);
     case FiringPattern::BAR:
-      return fireBarShot(position, damage, bulletSpeed);
+      return fireBarShot(position, heading, damage, bulletSpeed);
     case FiringPattern::STAR:
-      return fireStarShot(position, damage, bulletSpeed);
-    case FiringPattern::SPRAY:
-      return fireSprayShot(position, damage, bulletSpeed);
+      return fireStarShot(position, heading, damage, bulletSpeed);
     default:
       throw std::runtime_error("Unexpected firing pattern "
                                + std::to_string(static_cast<int>(pattern)));
