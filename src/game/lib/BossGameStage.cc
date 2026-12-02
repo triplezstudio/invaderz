@@ -139,7 +139,12 @@ void BossGameStage::processSounds(IAudioEngine &engine)
 
 namespace {
 constexpr auto PAUSE_TEXT = "PAUSE";
+
+auto rad2deg(const float radians) -> float
+{
+  return 180.0f * radians / std::numbers::pi_v<float>;
 }
+} // namespace
 
 void BossGameStage::render(IRenderer &renderer, const FrameData &data)
 {
@@ -162,22 +167,25 @@ void BossGameStage::render(IRenderer &renderer, const FrameData &data)
                            bossDimensions());
   }
 
+  const Eigen::Vector3f X_HEADING(1.0f, 0.0f, 0.0f);
+  const Eigen::Vector3f Y_HEADING(0.0f, 1.0f, 0.0f);
+
   for (const auto &bullet : m_level->bullets())
   {
+    const auto cos     = bullet.velocity.normalized().dot(X_HEADING);
+    const auto sin     = bullet.velocity.normalized().dot(Y_HEADING);
+    const auto heading = -rad2deg(std::atan2(sin, cos));
+
+    auto texture = m_bullet;
     if (bullet.canDamagePlayer)
     {
-      renderer.renderTexture(m_enemyBullet,
-                             converter.toScreenPos(bullet.pos, bulletDimensions()),
-                             bulletDimensions(),
-                             90.0f);
+      texture = m_enemyBullet;
     }
-    else
-    {
-      renderer.renderTexture(m_bullet,
-                             converter.toScreenPos(bullet.pos, bulletDimensions()),
-                             bulletDimensions(),
-                             -90.0f);
-    }
+
+    renderer.renderTexture(texture,
+                           converter.toScreenPos(bullet.pos, bulletDimensions()),
+                           bulletDimensions(),
+                           heading);
   }
 
   renderScoreMenu(renderer, data);

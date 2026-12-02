@@ -155,17 +155,17 @@ constexpr auto BOSS_ROTATIONAL_SPEED = 0.33;
 constexpr auto BOSS_MOTION_RADIUS    = 50.0f;
 } // namespace
 
-void BossLevel::moveEnemies(const float elapsed)
+void BossLevel::moveEnemies(const float /*elapsed*/)
 {
-  m_totalElapsed += elapsed;
+  // m_totalElapsed += elapsed;
 
-  const auto x = m_boss->xInit
-                 + BOSS_MOTION_RADIUS
-                     * std::cos(m_totalElapsed * BOSS_ROTATIONAL_SPEED * std::numbers::pi_v<float>);
-  const auto y = m_dimensions(1) - BOSS_Y_OFFSET
-                 - BOSS_MOTION_RADIUS
-                     * std::sin(m_totalElapsed * BOSS_ROTATIONAL_SPEED * std::numbers::pi_v<float>);
-  m_boss->pos = Eigen::Vector3f(x, y, 0.0f);
+  // const auto x = m_boss->xInit
+  //                + BOSS_MOTION_RADIUS
+  //                    * std::cos(m_totalElapsed * BOSS_ROTATIONAL_SPEED * std::numbers::pi_v<float>);
+  // const auto y = m_dimensions(1) - BOSS_Y_OFFSET
+  //                - BOSS_MOTION_RADIUS
+  //                    * std::sin(m_totalElapsed * BOSS_ROTATIONAL_SPEED * std::numbers::pi_v<float>);
+  // m_boss->pos = Eigen::Vector3f(x, y, 0.0f);
 }
 
 namespace {
