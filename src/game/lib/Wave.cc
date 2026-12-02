@@ -75,7 +75,7 @@ Wave::Wave(const Eigen::Vector3f &worldDims, const float yOffset, const int leve
       .xInit  = x,
       .worth  = ENEMY_BASE_WORTH * (i + 1),
       .health = ENEMY_BASE_HEALTH * levelMultiplier,
-      .speed  = Eigen::Vector3f(vx, vy, 0.0f),
+      .velocity  = Eigen::Vector3f(vx, vy, 0.0f),
       .pos    = Eigen::Vector3f(x, y, 0.0f),
       .gun    = createLevelBasedGun(levelMultiplier, ENEMY_BULLET_SPEED),
     };
@@ -92,9 +92,9 @@ void Wave::move(const float elapsed, const Eigen::Vector3f &worldDims)
 {
   for (auto &enemy : enemies)
   {
-    const auto xOffset = calculateXOffset(enemy.pos(1), enemy.speed(0), worldDims);
+    const auto xOffset = calculateXOffset(enemy.pos(1), enemy.velocity(0), worldDims);
     enemy.pos(0)       = std::clamp(enemy.xInit + xOffset, 0.0f, worldDims(0));
-    enemy.pos(1) -= (elapsed * enemy.speed(1));
+    enemy.pos(1) -= (elapsed * enemy.velocity(1));
   }
 }
 

@@ -65,7 +65,7 @@ void Level::fire()
   Bullet bullet{
     .damage          = PLAYER_BULLET_DAMAGAE,
     .pos             = m_player,
-    .speed           = Eigen::Vector3f(0.0f, PLAYER_BULLET_SPEED, 0.0f),
+    .velocity           = Eigen::Vector3f(0.0f, PLAYER_BULLET_SPEED, 0.0f),
     .canDamagePlayer = false,
   };
   m_bullets.emplace_back(bullet);
@@ -135,7 +135,7 @@ void Level::moveBullets(const float elapsed)
 {
   for (auto &bullet : m_bullets)
   {
-    bullet.pos += bullet.speed * elapsed;
+    bullet.pos += bullet.velocity * elapsed;
   }
 }
 

@@ -64,7 +64,7 @@ auto fireSingleShot(const Eigen::Vector3f position, const int damage, const floa
     Bullet{
       .damage          = damage,
       .pos             = position,
-      .speed           = bulletSpeed * Eigen::Vector3f(0.0f, -1.0f, 0.0f),
+      .velocity           = bulletSpeed * Eigen::Vector3f(0.0f, -1.0f, 0.0f),
       .canDamagePlayer = true,
     },
   };
@@ -89,7 +89,7 @@ auto fireBarShot(const Eigen::Vector3f position, const int damage, const float b
     Bullet bullet{
       .damage          = damage,
       .pos             = Eigen::Vector3f(x, y, 0.0f),
-      .speed           = bulletSpeed * Eigen::Vector3f(0.0f, -1.0f, 0.0f),
+      .velocity           = bulletSpeed * Eigen::Vector3f(0.0f, -1.0f, 0.0f),
       .canDamagePlayer = true,
     };
 
@@ -116,7 +116,7 @@ auto fireStarShot(const Eigen::Vector3f position, const int damage, const float 
     Bullet bullet{
       .damage          = damage,
       .pos             = position,
-      .speed           = bulletSpeed * Eigen::Vector3f(direction(0), direction(1), 0.0f),
+      .velocity           = bulletSpeed * Eigen::Vector3f(direction(0), direction(1), 0.0f),
       .canDamagePlayer = true,
     };
 

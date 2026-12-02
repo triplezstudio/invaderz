@@ -9,7 +9,7 @@ struct Bullet
 {
   int damage{};
   Eigen::Vector3f pos{};
-  Eigen::Vector3f speed{};
+  Eigen::Vector3f velocity{};
   bool canDamagePlayer{false};
 };
 

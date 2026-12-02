@@ -11,7 +11,7 @@ struct Enemy
   float xInit{};
   int worth{};
   int health{};
-  Eigen::Vector3f speed{};
+  Eigen::Vector3f velocity{};
   Eigen::Vector3f pos{};
   Gun gun{};
 };
