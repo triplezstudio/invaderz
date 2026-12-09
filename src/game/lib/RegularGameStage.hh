@@ -5,6 +5,7 @@
 #include "Explosion.hh"
 #include "IStage.hh"
 #include "Level.hh"
+#include "LevelProps.hh"
 #include "PlayerUpdater.hh"
 #include "Subscreen.hh"
 
@@ -13,7 +14,7 @@ namespace invaderz {
 class RegularGameStage : public IStage, public runtime::CoreObject
 {
   public:
-  RegularGameStage(GameState *state, Eigen::Vector3f screenDims);
+  RegularGameStage(GameState *state, LevelProps &&props, Eigen::Vector3f screenDims);
   ~RegularGameStage() override = default;
 
   void loadSounds(IAudioRegistry &registry) override;
@@ -25,6 +26,8 @@ class RegularGameStage : public IStage, public runtime::CoreObject
   void render(IRenderer &renderer, const FrameData &data) override;
 
   private:
+  LevelProps m_props{};
+
   SoundId m_fireSound{};
   SoundId m_explosionSound{};
   TextureId m_background{};

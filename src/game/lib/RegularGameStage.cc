@@ -7,9 +7,10 @@
 
 namespace invaderz {
 
-RegularGameStage::RegularGameStage(GameState *state, Eigen::Vector3f screenDims)
+RegularGameStage::RegularGameStage(GameState *state, LevelProps &&props, Eigen::Vector3f screenDims)
   : IStage(state)
   , runtime::CoreObject("game")
+  , m_props(props)
   , m_screenDims(screenDims)
 {
   initialize(std::move(screenDims));
@@ -29,7 +30,9 @@ void RegularGameStage::loadTextures(ITextureRegistry &registry)
   auto backgroundFilePath = std::format("{}/star_background.png", std::getenv("ASSET_FOLDER"));
   m_background            = registry.registerTexture(backgroundFilePath);
 
-  auto spaceshipFilePath = std::format("{}/player_ship.png", std::getenv("ASSET_FOLDER"));
+  auto spaceshipFilePath = std::format("{}/{}",
+                                       std::getenv("ASSET_FOLDER"),
+                                       m_props.player.shipTexture);
   m_spaceShip            = registry.registerTexture(spaceshipFilePath);
 
   auto enemyShipFilePath = std::format("{}/enemy_ship.png", std::getenv("ASSET_FOLDER"));

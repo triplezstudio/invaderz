@@ -18,18 +18,21 @@ StageFactory::StageFactory(IAudioRegistry &audioRegistry,
                            GameState *state,
                            Eigen::Vector3f screenDims,
                            const std::string &campaignFile)
+
   : m_audioRegistry(audioRegistry)
   , m_fontRegistry(fontRegistry)
   , m_textureRegistry(textureRegistry)
   , m_state(state)
   , m_screenDims(std::move(screenDims))
 {
-  loadCampaignFromFile(campaignFile);
+  loadFromFile(campaignFile);
 }
 
 auto StageFactory::create(const Screen screen) const -> IStagePtr
 {
   IStagePtr stage{};
+
+  LevelProps props{.player = loadPlayerProps()};
 
   switch (screen)
   {
@@ -37,10 +40,10 @@ auto StageFactory::create(const Screen screen) const -> IStagePtr
       stage = std::make_unique<WelcomeStage>(m_state, m_screenDims);
       break;
     case Screen::LEVEL:
-      stage = std::make_unique<RegularGameStage>(m_state, m_screenDims);
+      stage = std::make_unique<RegularGameStage>(m_state, std::move(props), m_screenDims);
       break;
     case Screen::BOSS_LEVEL:
-      stage = std::make_unique<BossGameStage>(m_state, m_screenDims);
+      stage = std::make_unique<BossGameStage>(m_state, std::move(props), m_screenDims);
       break;
     case Screen::END_GAME:
       stage = std::make_unique<EndStage>(m_state, m_screenDims);
@@ -58,15 +61,22 @@ auto StageFactory::create(const Screen screen) const -> IStagePtr
   return stage;
 }
 
-void StageFactory::loadCampaignFromFile(const std::string &file)
+void StageFactory::loadFromFile(const std::string &file)
 {
   const auto path = std::format("{}/campaigns/{}", std::getenv("ASSET_FOLDER"), file);
 
   std::ifstream campaignFile(path);
-  nlohmann::json data = nlohmann::json::parse(campaignFile);
+  m_campaign = nlohmann::json::parse(campaignFile);
 
-  auto &player   = data["player"];
+  auto &player   = m_campaign["player"];
   m_state->lives = player["initial_lives"];
+}
+
+auto StageFactory::loadPlayerProps() const -> PlayerProps
+{
+  const auto &player = m_campaign["player"];
+
+  return PlayerProps{.shipTexture = player["ship_texture"]};
 }
 
 } // namespace invaderz

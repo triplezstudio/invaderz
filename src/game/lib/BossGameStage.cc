@@ -8,9 +8,10 @@
 
 namespace invaderz {
 
-BossGameStage::BossGameStage(GameState *state, Eigen::Vector3f screenDims)
+BossGameStage::BossGameStage(GameState *state, LevelProps &&props, Eigen::Vector3f screenDims)
   : IStage(state)
   , runtime::CoreObject("game")
+  , m_props(props)
   , m_screenDims(screenDims)
 {
   initialize(std::move(screenDims));
@@ -30,7 +31,9 @@ void BossGameStage::loadTextures(ITextureRegistry &registry)
   auto backgroundFilePath = std::format("{}/star_background.png", std::getenv("ASSET_FOLDER"));
   m_background            = registry.registerTexture(backgroundFilePath);
 
-  auto spaceshipFilePath = std::format("{}/player_ship.png", std::getenv("ASSET_FOLDER"));
+  auto spaceshipFilePath = std::format("{}/{}",
+                                       std::getenv("ASSET_FOLDER"),
+                                       m_props.player.shipTexture);
   m_spaceShip            = registry.registerTexture(spaceshipFilePath);
 
   auto bossShipFilePath = std::format("{}/boss_ship.png", std::getenv("ASSET_FOLDER"));
