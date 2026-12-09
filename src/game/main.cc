@@ -31,7 +31,8 @@ int main(int /*argc*/, char * /*argv*/[])
                                  renderer->getFontRegistry(),
                                  renderer->getTextureRegistry(),
                                  &state,
-                                 screenDims);
+                                 screenDims,
+                                 "default.json");
   invaderz::Game game(std::move(factory));
 
   bool running = true;

@@ -41,4 +41,5 @@ target_link_libraries (invaderz_game_lib
 	app_lib
 	assets_lib
 	Eigen3::Eigen
+	nlohmann_json::nlohmann_json
 	)

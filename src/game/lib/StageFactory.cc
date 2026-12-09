@@ -4,6 +4,12 @@
 #include "EndStage.hh"
 #include "RegularGameStage.hh"
 #include "WelcomeStage.hh"
+#include <format>
+
+#include <fstream>
+#include <nlohmann/json.hpp>
+
+#include <iostream>
 
 namespace invaderz {
 
@@ -11,13 +17,16 @@ StageFactory::StageFactory(IAudioRegistry &audioRegistry,
                            IFontRegistry &fontRegistry,
                            ITextureRegistry &textureRegistry,
                            GameState *state,
-                           Eigen::Vector3f screenDims)
+                           Eigen::Vector3f screenDims,
+                           const std::string &campaignFile)
   : m_audioRegistry(audioRegistry)
   , m_fontRegistry(fontRegistry)
   , m_textureRegistry(textureRegistry)
   , m_state(state)
   , m_screenDims(std::move(screenDims))
-{}
+{
+  loadCampaignFromFile(campaignFile);
+}
 
 auto StageFactory::create(const Screen screen) const -> IStagePtr
 {
@@ -48,6 +57,15 @@ auto StageFactory::create(const Screen screen) const -> IStagePtr
   stage->loadFonts(m_fontRegistry);
 
   return stage;
+}
+
+void StageFactory::loadCampaignFromFile(const std::string &file)
+{
+  const auto campaignPath = std::format("{}/campaigns/{}", std::getenv("ASSET_FOLDER"), file);
+  std::cout << "file: " << campaignPath << "\n";
+
+  std::ifstream f(campaignPath);
+  nlohmann::json data = nlohmann::json::parse(f);
 }
 
 } // namespace invaderz
