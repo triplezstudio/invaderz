@@ -5,7 +5,6 @@
 #include "RegularGameStage.hh"
 #include "WelcomeStage.hh"
 #include <format>
-
 #include <fstream>
 #include <nlohmann/json.hpp>
 
@@ -61,11 +60,13 @@ auto StageFactory::create(const Screen screen) const -> IStagePtr
 
 void StageFactory::loadCampaignFromFile(const std::string &file)
 {
-  const auto campaignPath = std::format("{}/campaigns/{}", std::getenv("ASSET_FOLDER"), file);
-  std::cout << "file: " << campaignPath << "\n";
+  const auto path = std::format("{}/campaigns/{}", std::getenv("ASSET_FOLDER"), file);
 
-  std::ifstream f(campaignPath);
-  nlohmann::json data = nlohmann::json::parse(f);
+  std::ifstream campaignFile(path);
+  nlohmann::json data = nlohmann::json::parse(campaignFile);
+
+  auto &player   = data["player"];
+  m_state->lives = player["initial_lives"];
 }
 
 } // namespace invaderz
