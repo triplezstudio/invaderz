@@ -1,7 +1,7 @@
 
 #pragma once
 
-#include "Screen.hh"
+#include "LevelType.hh"
 #include <optional>
 
 namespace invaderz {
@@ -9,7 +9,7 @@ namespace invaderz {
 struct StageResult
 {
   bool finished{false};
-  std::optional<Screen> next{};
+  std::optional<LevelType> next{};
 };
 
 } // namespace invaderz

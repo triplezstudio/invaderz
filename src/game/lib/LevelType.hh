@@ -5,7 +5,7 @@
 
 namespace invaderz {
 
-enum class Screen
+enum class LevelType
 {
   WELCOME,
   LEVEL,
@@ -14,6 +14,6 @@ enum class Screen
   EXIT
 };
 
-auto str(const Screen screen) -> std::string;
+auto str(const LevelType type) -> std::string;
 
 } // namespace invaderz

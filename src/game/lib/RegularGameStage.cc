@@ -105,17 +105,17 @@ auto RegularGameStage::update(const FrameData &data) -> StageResult
       if (m_state->level > m_state->maxLevel || m_state->lives <= 0)
       {
         info("Transition from game screen to end game screen");
-        return StageResult{.finished = true, .next = Screen::END_GAME};
+        return StageResult{.finished = true, .next = LevelType::END_GAME};
       }
 
       if ((m_state->level + 1) % m_state->bossLevelInterval == 0)
       {
         info("Transition from regular level to boss level");
-        return StageResult{.finished = true, .next = Screen::BOSS_LEVEL};
+        return StageResult{.finished = true, .next = LevelType::BOSS_LEVEL};
       }
 
       info("Reached next regular level");
-      return StageResult{.finished = true, .next = Screen::LEVEL};
+      return StageResult{.finished = true, .next = LevelType::LEVEL};
     }
   }
 

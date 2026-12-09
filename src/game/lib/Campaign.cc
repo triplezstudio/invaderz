@@ -26,30 +26,35 @@ Campaign::Campaign(IAudioRegistry &audioRegistry,
   loadFromFile(campaignFile);
 }
 
-auto Campaign::create(const Screen screen) const -> IStagePtr
+auto Campaign::create(const LevelType type) const -> IStagePtr
 {
   IStagePtr stage{};
 
-  LevelProps props{.player = loadPlayerProps()};
-
-  switch (screen)
+  const auto levels = loadLevels();
+  for (auto props : levels)
   {
-    case Screen::WELCOME:
-      stage = std::make_unique<WelcomeStage>(m_state, m_screenDims);
-      break;
-    case Screen::LEVEL:
-      stage = std::make_unique<RegularGameStage>(m_state, std::move(props), m_screenDims);
-      break;
-    case Screen::BOSS_LEVEL:
-      stage = std::make_unique<BossGameStage>(m_state, std::move(props), m_screenDims);
-      break;
-    case Screen::END_GAME:
-      stage = std::make_unique<EndStage>(m_state, m_screenDims);
-      break;
-    case Screen::EXIT:
-      return nullptr;
-    default:
-      throw std::invalid_argument("Unsupported screen " + str(screen));
+    if (props.type == type)
+    {
+      switch (type)
+      {
+        case LevelType::WELCOME:
+          stage = std::make_unique<WelcomeStage>(m_state, m_screenDims);
+          break;
+        case LevelType::LEVEL:
+          stage = std::make_unique<RegularGameStage>(m_state, std::move(props), m_screenDims);
+          break;
+        case LevelType::BOSS_LEVEL:
+          stage = std::make_unique<BossGameStage>(m_state, std::move(props), m_screenDims);
+          break;
+        case LevelType::END_GAME:
+          stage = std::make_unique<EndStage>(m_state, m_screenDims);
+          break;
+        case LevelType::EXIT:
+          return nullptr;
+        default:
+          throw std::invalid_argument("Unsupported type " + str(type));
+      }
+    }
   }
 
   stage->loadSounds(m_audioRegistry);
@@ -82,6 +87,34 @@ auto Campaign::loadPlayerProps() const -> PlayerProps
     .dimensions  = dims,
     .shipTexture = player["ship_texture"],
   };
+}
+
+NLOHMANN_JSON_SERIALIZE_ENUM(LevelType,
+                             {
+                               {LevelType::WELCOME, "WELCOME"},
+                               {LevelType::LEVEL, "LEVEL"},
+                               {LevelType::BOSS_LEVEL, "BOSS_LEVEL"},
+                               {LevelType::END_GAME, "END_GAME"},
+                               {LevelType::EXIT, "EXIT"},
+                             });
+
+auto Campaign::loadLevels() const -> std::vector<LevelProps>
+{
+  std::vector<LevelProps> out{};
+
+  const auto playerProps = loadPlayerProps();
+
+  for (const auto &levelData : m_campaign["levels"])
+  {
+    LevelProps props{
+      .type   = levelData["type"],
+      .player = playerProps,
+    };
+
+    out.push_back(props);
+  }
+
+  return out;
 }
 
 } // namespace invaderz

@@ -38,7 +38,7 @@ auto WelcomeStage::update(const FrameData &data) -> StageResult
   if (data.state.anyKeyReleased())
   {
     result.finished = true;
-    result.next     = Screen::BOSS_LEVEL;
+    result.next     = LevelType::BOSS_LEVEL;
   }
 
   return overrideWithEscapeKey(data, result);

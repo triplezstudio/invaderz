@@ -40,7 +40,7 @@ auto EndStage::update(const FrameData &data) -> StageResult
     m_state->reset();
 
     result.finished = true;
-    result.next     = Screen::LEVEL;
+    result.next     = LevelType::LEVEL;
   }
 
   return overrideWithEscapeKey(data, result);

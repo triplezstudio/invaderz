@@ -7,7 +7,7 @@ Game::Game(Campaign &&campaign)
   : runtime::CoreObject("game")
   , m_campaign(campaign)
 {
-  m_stage = m_campaign.create(Screen::WELCOME);
+  m_stage = m_campaign.create(LevelType::WELCOME);
 }
 
 bool Game::update(const FrameData &data)
@@ -18,7 +18,7 @@ bool Game::update(const FrameData &data)
     m_stage = m_campaign.create(*result.next);
   }
 
-  return !result.next.has_value() || *result.next != Screen::EXIT;
+  return !result.next.has_value() || *result.next != LevelType::EXIT;
 }
 
 void Game::processSounds(IAudioEngine &engine)

@@ -1,6 +1,7 @@
 
 #pragma once
 
+#include "LevelType.hh"
 #include <eigen3/Eigen/Eigen>
 
 namespace invaderz {
@@ -13,6 +14,7 @@ struct PlayerProps
 
 struct LevelProps
 {
+  LevelType type{};
   PlayerProps player{};
 };
 

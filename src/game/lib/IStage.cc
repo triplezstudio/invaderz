@@ -13,7 +13,7 @@ auto IStage::overrideWithEscapeKey(const FrameData &data, StageResult result) ->
 {
   if (data.quit || data.state.held(keyboard::ESCAPE))
   {
-    return StageResult{.finished = true, .next = Screen::EXIT};
+    return StageResult{.finished = true, .next = LevelType::EXIT};
   }
 
   return result;
