@@ -3,11 +3,11 @@
 
 namespace invaderz {
 
-Game::Game(StageFactory &&factory)
+Game::Game(Campaign &&campaign)
   : runtime::CoreObject("game")
-  , m_factory(factory)
+  , m_campaign(campaign)
 {
-  m_stage = m_factory.create(Screen::WELCOME);
+  m_stage = m_campaign.create(Screen::WELCOME);
 }
 
 bool Game::update(const FrameData &data)
@@ -15,7 +15,7 @@ bool Game::update(const FrameData &data)
   auto result = m_stage->update(data);
   if (result.next.has_value())
   {
-    m_stage = m_factory.create(*result.next);
+    m_stage = m_campaign.create(*result.next);
   }
 
   return !result.next.has_value() || *result.next != Screen::EXIT;

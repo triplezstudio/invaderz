@@ -1,5 +1,5 @@
 
-#include "StageFactory.hh"
+#include "Campaign.hh"
 #include "BossGameStage.hh"
 #include "EndStage.hh"
 #include "RegularGameStage.hh"
@@ -8,16 +8,14 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 
-#include <iostream>
-
 namespace invaderz {
 
-StageFactory::StageFactory(IAudioRegistry &audioRegistry,
-                           IFontRegistry &fontRegistry,
-                           ITextureRegistry &textureRegistry,
-                           GameState *state,
-                           Eigen::Vector3f screenDims,
-                           const std::string &campaignFile)
+Campaign::Campaign(IAudioRegistry &audioRegistry,
+                   IFontRegistry &fontRegistry,
+                   ITextureRegistry &textureRegistry,
+                   GameState *state,
+                   Eigen::Vector3f screenDims,
+                   const std::string &campaignFile)
 
   : m_audioRegistry(audioRegistry)
   , m_fontRegistry(fontRegistry)
@@ -28,7 +26,7 @@ StageFactory::StageFactory(IAudioRegistry &audioRegistry,
   loadFromFile(campaignFile);
 }
 
-auto StageFactory::create(const Screen screen) const -> IStagePtr
+auto Campaign::create(const Screen screen) const -> IStagePtr
 {
   IStagePtr stage{};
 
@@ -61,7 +59,7 @@ auto StageFactory::create(const Screen screen) const -> IStagePtr
   return stage;
 }
 
-void StageFactory::loadFromFile(const std::string &file)
+void Campaign::loadFromFile(const std::string &file)
 {
   const auto path = std::format("{}/campaigns/{}", std::getenv("ASSET_FOLDER"), file);
 
@@ -72,11 +70,18 @@ void StageFactory::loadFromFile(const std::string &file)
   m_state->lives = player["initial_lives"];
 }
 
-auto StageFactory::loadPlayerProps() const -> PlayerProps
+auto Campaign::loadPlayerProps() const -> PlayerProps
 {
   const auto &player = m_campaign["player"];
 
-  return PlayerProps{.shipTexture = player["ship_texture"]};
+  Eigen::Vector3f dims(player["dimensions"]["x"],
+                       player["dimensions"]["y"],
+                       player["dimensions"]["z"]);
+
+  return PlayerProps{
+    .dimensions  = dims,
+    .shipTexture = player["ship_texture"],
+  };
 }
 
 } // namespace invaderz

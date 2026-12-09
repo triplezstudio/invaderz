@@ -1,12 +1,12 @@
 
 #include "AudioEngine.hh"
+#include "Campaign.hh"
 #include "Game.hh"
 #include "Locator.hh"
 #include "Renderer.hh"
 #include "SdlAudioRegistry.hh"
 #include "SdlFontRegistry.hh"
 #include "SdlTextureRegistry.hh"
-#include "StageFactory.hh"
 #include "StdLogger.hh"
 #include "Window.hh"
 
@@ -27,12 +27,12 @@ int main(int /*argc*/, char * /*argv*/[])
 
   invaderz::GameState state{};
 
-  invaderz::StageFactory factory(audioEngine.getAudioRegistry(),
-                                 renderer->getFontRegistry(),
-                                 renderer->getTextureRegistry(),
-                                 &state,
-                                 screenDims,
-                                 "default.json");
+  invaderz::Campaign factory(audioEngine.getAudioRegistry(),
+                             renderer->getFontRegistry(),
+                             renderer->getTextureRegistry(),
+                             &state,
+                             screenDims,
+                             "default.json");
   invaderz::Game game(std::move(factory));
 
   bool running = true;

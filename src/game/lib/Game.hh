@@ -1,16 +1,16 @@
 
 #pragma once
 
+#include "Campaign.hh"
 #include "CoreObject.hh"
 #include "IStage.hh"
-#include "StageFactory.hh"
 
 namespace invaderz {
 
 class Game : public runtime::CoreObject
 {
   public:
-  Game(StageFactory &&factory);
+  Game(Campaign &&campaign);
   ~Game() override = default;
 
   bool update(const FrameData &data);
@@ -18,7 +18,7 @@ class Game : public runtime::CoreObject
   void render(IRenderer &renderer, const FrameData &data);
 
   private:
-  StageFactory m_factory;
+  Campaign m_campaign;
   IStagePtr m_stage{};
 };
 

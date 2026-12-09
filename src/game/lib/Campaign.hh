@@ -12,16 +12,16 @@
 
 namespace invaderz {
 
-class StageFactory
+class Campaign
 {
   public:
-  StageFactory(IAudioRegistry &audioRegistry,
-               IFontRegistry &fontRegistry,
-               ITextureRegistry &textureRegistry,
-               GameState *state,
-               Eigen::Vector3f screenDims,
-               const std::string &campaignFile);
-  ~StageFactory() = default;
+  Campaign(IAudioRegistry &audioRegistry,
+           IFontRegistry &fontRegistry,
+           ITextureRegistry &textureRegistry,
+           GameState *state,
+           Eigen::Vector3f screenDims,
+           const std::string &campaignFile);
+  ~Campaign() = default;
 
   auto create(const Screen screen) const -> IStagePtr;
 

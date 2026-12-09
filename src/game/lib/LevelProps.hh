@@ -7,6 +7,7 @@ namespace invaderz {
 
 struct PlayerProps
 {
+  Eigen::Vector3f dimensions{};
   std::string shipTexture{};
 };
 
